@@ -1,3 +1,5 @@
+:- encoding(utf8).
+
 :-dynamic stock/3.
 
 % --- Knowledge Base ---
@@ -208,6 +210,19 @@ simple_pizzas:-
     simple_pizzas_list(Simple_Pizzas),
     print_pizzas(Simple_Pizzas).
 
+% dietary_restriction: Get all pizzas without certain ingredients
+no_forbidden([], PizzaIngs).
+no_forbidden([Forbbiden|Ings], PizzaIngs):-
+    \+ member((Forbbiden, _), PizzaIngs),
+    no_forbidden(Ings, PizzaIngs).
+safe_pizza(ForbbidenIngs, Pizza):-
+    pizza(Pizza, PizzaIngs, _),
+    no_forbidden(ForbbidenIngs, PizzaIngs).
+dietary_restriction(ForbbidenIngs, SafePizzaList):-
+    findall(Pizza, safe_pizza(ForbbidenIngs, Pizza), SafePizzaList).
+
+% ---
+
 % conv_list: Takes a list of ingredients and adds their quantity, forming a pair [(quantity, ingredient)]
 convert_list(Quantity,[(Ing, IngQuantity)|IngList],[(TotalQuantity, Ing)|IngList1]):-
     TotalQuantity is Quantity * IngQuantity,
@@ -298,16 +313,16 @@ calculate_price([(Quantity,Ing)|QuantityIngList], TC):-
 calculate_price([],0).
 
 % manage_stock:
-manage_stock(Quantity,Pizza,List_Withdraw_Stock,List_Order_Stock):-
+manage_stock(Quantity, Pizza, List_Withdraw_Stock, List_Order_Stock, TotalCost):-
     attend_stock_request(Quantity, Pizza, LWS, LOS),
-    write('LWS = '),write(LWS),nl,
-    write('LOS = '),write(LOS),nl,
-    join_equals(LWS,List_Withdraw_Stock),
-    write('List_Withdraw_Stock = '),write(List_Withdraw_Stock),nl,
-    join_equals(LOS,List_Order_Stock),
-    write('List_Order_Stock = '),write(List_Order_Stock),nl,
+    format(user_error, 'LWS = ~w~n', [LWS]),
+    format(user_error, 'LOS = ~w~n', [LOS]),
+    join_equals(LWS, List_Withdraw_Stock),
+    format(user_error, 'List_Withdraw_Stock = ~w~n', [List_Withdraw_Stock]),
+    join_equals(LOS, List_Order_Stock),
+    format(user_error, 'List_Order_Stock = ~w~n', [List_Order_Stock]),
     calculate_price(List_Withdraw_Stock, TotalCostLWS),
     calculate_price(List_Order_Stock, TotalCostLOS),
     TotalCost is TotalCostLWS + TotalCostLOS,
-    format('Total_Cost = ~2f€~n', [TotalCost]),
+    format(user_error, 'Total_Cost = ~2f€~n', [TotalCost]),
     !.
