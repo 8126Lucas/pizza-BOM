@@ -1,6 +1,7 @@
 :- encoding(utf8).
 
 :-dynamic stock/3.
+:-dynamic stock_supplier/5.
 
 % --- Knowledge Base ---
 
@@ -326,3 +327,170 @@ manage_stock(Quantity, Pizza, List_Withdraw_Stock, List_Order_Stock, TotalCost):
     TotalCost is TotalCostLWS + TotalCostLOS,
     format(user_error, 'Total_Cost = ~2f€~n', [TotalCost]),
     !.
+
+
+% --------------------------------------------
+% Procurement Plan
+% --------------------------------------------
+% Knowledge Base
+% stock_supplier(Product, Quantity, WeightPerUnit, Price, Supplier)
+stock_supplier(flour, 50, 1000, 1.20, 'Moinho Velho').
+stock_supplier(flour, 20, 5000, 5.50, 'Moinho Velho').
+stock_supplier(flour, 10, 25000, 25.00, 'AgroGlobal').
+stock_supplier(mozzarella, 30, 200, 1.50, 'Laticínios do Minho').
+stock_supplier(mozzarella, 15, 1000, 6.00, 'Laticínios do Minho').
+stock_supplier(mozzarella, 5, 5000, 28.00, 'ItalPizzas').
+stock_supplier(ham, 200, 250, 5.0, 'Carnes do Campo').
+stock_supplier(ham, 70, 500, 8.5, 'Carnes do Campo').
+stock_supplier(ham, 10, 5000, 75.0, 'Mercado Central').
+stock_supplier(tomato, 100, 500, 1.00, 'Horta Fresca').
+stock_supplier(tomato, 50, 2000, 3.80, 'AgroGlobal').
+stock_supplier(tomato, 20, 10000, 15.00, 'AgroGlobal').
+stock_supplier(olive_oil, 40, 500, 4.50, 'Lagar Central').
+stock_supplier(olive_oil, 20, 2000, 16.00, 'Lagar Central').
+stock_supplier(olive_oil, 10, 5000, 38.00, 'ItalPizzas').
+stock_supplier(bacon, 50, 200, 2.50, 'Carnes do Campo').
+stock_supplier(bacon, 25, 1000, 11.00, 'Carnes do Campo').
+stock_supplier(bacon, 10, 2500, 26.00, 'Mercado Central').
+stock_supplier(water, 100, 1000, 0.50, 'Nascente Pura').
+stock_supplier(water, 50, 5000, 2.00, 'Nascente Pura').
+stock_supplier(water, 10, 20000, 7.00, 'Nascente Pura').
+stock_supplier(yeast, 100, 50, 0.30, 'Moinho Velho').
+stock_supplier(yeast, 50, 500, 2.50, 'Moinho Velho').
+stock_supplier(yeast, 20, 1000, 4.00, 'AgroGlobal').
+stock_supplier(salt, 100, 1000, 0.80, 'Mercado Central').
+stock_supplier(salt, 50, 5000, 3.50, 'Mercado Central').
+stock_supplier(salt, 10, 25000, 15.00, 'Mercado Central').
+stock_supplier(mushroom, 60, 250, 1.20, 'Horta Fresca').
+stock_supplier(mushroom, 30, 1000, 4.00, 'Horta Fresca').
+stock_supplier(mushroom, 15, 3000, 10.50, 'AgroGlobal').
+stock_supplier(basil, 40, 100, 1.50, 'Horta Fresca').
+stock_supplier(basil, 20, 500, 6.00, 'Horta Fresca').
+stock_supplier(basil, 10, 1000, 10.00, 'AgroGlobal').
+stock_supplier(pineapple, 50, 500, 1.20, 'Horta Fresca').
+stock_supplier(pineapple, 20, 2000, 4.00, 'Mercado Central').
+stock_supplier(pineapple, 10, 5000, 9.00, 'AgroGlobal').
+stock_supplier(apple, 100, 1000, 1.50, 'Horta Fresca').
+stock_supplier(apple, 40, 5000, 6.00, 'Mercado Central').
+stock_supplier(apple, 20, 10000, 11.00, 'AgroGlobal').
+stock_supplier(olive, 50, 250, 1.00, 'Lagar Central').
+stock_supplier(olive, 20, 1000, 3.50, 'Lagar Central').
+stock_supplier(olive, 10, 5000, 15.00, 'Mercado Central').
+stock_supplier(jalapeno, 30, 200, 1.50, 'Horta Fresca').
+stock_supplier(jalapeno, 15, 1000, 6.50, 'Mercado Central').
+stock_supplier(jalapeno, 5, 3000, 18.00, 'Especiarias do Mundo').
+stock_supplier(bell_pepper, 60, 500, 1.20, 'Horta Fresca').
+stock_supplier(bell_pepper, 30, 2000, 4.00, 'AgroGlobal').
+stock_supplier(bell_pepper, 10, 5000, 9.00, 'Mercado Central').
+stock_supplier(cherry_tomato, 40, 250, 1.50, 'Horta Fresca').
+stock_supplier(cherry_tomato, 20, 1000, 5.00, 'AgroGlobal').
+stock_supplier(cherry_tomato, 10, 5000, 22.00, 'Mercado Central').
+stock_supplier(onion, 100, 1000, 1.00, 'Horta Fresca').
+stock_supplier(onion, 50, 5000, 4.00, 'AgroGlobal').
+stock_supplier(onion, 20, 20000, 14.00, 'Mercado Central').
+stock_supplier(banana, 60, 1000, 1.20, 'Horta Fresca').
+stock_supplier(banana, 30, 5000, 5.50, 'Mercado Central').
+stock_supplier(banana, 10, 10000, 10.00, 'AgroGlobal').
+stock_supplier(grape, 50, 500, 1.50, 'Horta Fresca').
+stock_supplier(grape, 20, 2000, 5.50, 'Mercado Central').
+stock_supplier(grape, 10, 10000, 25.00, 'AgroGlobal').
+stock_supplier(cornichon, 40, 250, 1.20, 'Mercado Central').
+stock_supplier(cornichon, 20, 1000, 4.00, 'Mercado Central').
+stock_supplier(cornichon, 10, 4000, 15.00, 'AgroGlobal').
+stock_supplier(chicken, 50, 500, 3.50, 'Carnes do Campo').
+stock_supplier(chicken, 20, 2000, 13.00, 'Carnes do Campo').
+stock_supplier(chicken, 10, 10000, 60.00, 'Mercado Central').
+stock_supplier(sausage, 40, 250, 2.00, 'Carnes do Campo').
+stock_supplier(sausage, 20, 1000, 7.50, 'Mercado Central').
+stock_supplier(sausage, 10, 5000, 35.00, 'Carnes do Campo').
+stock_supplier(chorizo, 40, 200, 2.50, 'Carnes do Campo').
+stock_supplier(chorizo, 20, 1000, 11.00, 'Mercado Central').
+stock_supplier(chorizo, 10, 2500, 25.00, 'Carnes do Campo').
+stock_supplier(prosciutto, 30, 200, 4.50, 'ItalPizzas').
+stock_supplier(prosciutto, 15, 500, 10.50, 'ItalPizzas').
+stock_supplier(prosciutto, 5, 2000, 40.00, 'Carnes do Campo').
+stock_supplier(minced_meat, 50, 500, 3.80, 'Carnes do Campo').
+stock_supplier(minced_meat, 20, 2000, 14.50, 'Carnes do Campo').
+stock_supplier(minced_meat, 10, 10000, 70.00, 'Mercado Central').
+stock_supplier(tuna, 60, 250, 2.50, 'Marítima Fresca').
+stock_supplier(tuna, 30, 1000, 9.00, 'Marítima Fresca').
+stock_supplier(tuna, 10, 5000, 42.00, 'Mercado Central').
+stock_supplier(salami, 40, 200, 2.20, 'ItalPizzas').
+stock_supplier(salami, 20, 1000, 10.00, 'Carnes do Campo').
+stock_supplier(salami, 10, 5000, 45.00, 'Mercado Central').
+stock_supplier(parmesan, 30, 200, 3.50, 'ItalPizzas').
+stock_supplier(parmesan, 15, 1000, 16.00, 'Laticínios do Minho').
+stock_supplier(parmesan, 5, 5000, 75.00, 'ItalPizzas').
+stock_supplier(emmental, 40, 250, 2.80, 'Laticínios do Minho').
+stock_supplier(emmental, 20, 1000, 10.50, 'Laticínios do Minho').
+stock_supplier(emmental, 10, 5000, 50.00, 'Mercado Central').
+stock_supplier(gorgonzola, 30, 200, 3.20, 'ItalPizzas').
+stock_supplier(gorgonzola, 15, 1000, 15.00, 'Laticínios do Minho').
+stock_supplier(gorgonzola, 5, 3000, 42.00, 'ItalPizzas').
+stock_supplier(parmigiano_reggiano, 20, 200, 5.00, 'ItalPizzas').
+stock_supplier(parmigiano_reggiano, 10, 1000, 23.00, 'ItalPizzas').
+stock_supplier(parmigiano_reggiano, 5, 4000, 88.00, 'Laticínios do Minho').
+stock_supplier(ricotta, 40, 250, 2.00, 'Laticínios do Minho').
+stock_supplier(ricotta, 20, 1000, 7.50, 'Laticínios do Minho').
+stock_supplier(ricotta, 10, 3000, 21.00, 'ItalPizzas').
+stock_supplier(condensed_milk, 50, 397, 1.50, 'Laticínios do Minho').
+stock_supplier(condensed_milk, 20, 1000, 3.50, 'Mercado Central').
+stock_supplier(condensed_milk, 10, 5000, 16.00, 'AgroGlobal').
+stock_supplier(tomato_sauce, 80, 500, 1.20, 'ItalPizzas').
+stock_supplier(tomato_sauce, 40, 2000, 4.50, 'Mercado Central').
+stock_supplier(tomato_sauce, 20, 5000, 10.00, 'AgroGlobal').
+stock_supplier(semolina, 50, 1000, 1.80, 'Moinho Velho').
+stock_supplier(semolina, 20, 5000, 8.00, 'Moinho Velho').
+stock_supplier(semolina, 10, 25000, 35.00, 'AgroGlobal').
+stock_supplier(pepper, 40, 50, 1.00, 'Especiarias do Mundo').
+stock_supplier(pepper, 20, 200, 3.50, 'Especiarias do Mundo').
+stock_supplier(pepper, 10, 1000, 15.00, 'Mercado Central').
+stock_supplier(cummin, 40, 50, 0.90, 'Especiarias do Mundo').
+stock_supplier(cummin, 20, 200, 3.20, 'Especiarias do Mundo').
+stock_supplier(cummin, 10, 1000, 14.00, 'Mercado Central').
+stock_supplier(sunflower_oil, 60, 1000, 2.00, 'Lagar Central').
+stock_supplier(sunflower_oil, 30, 5000, 9.50, 'AgroGlobal').
+stock_supplier(sunflower_oil, 15, 20000, 35.00, 'Mercado Central').
+stock_supplier(chia, 50, 100, 1.50, 'Moinho Velho').
+stock_supplier(chia, 20, 500, 6.50, 'Moinho Velho').
+stock_supplier(chia, 10, 2000, 24.00, 'AgroGlobal').
+stock_supplier(egg, 60, 600, 1.80, 'Horta Fresca').
+stock_supplier(egg, 30, 3000, 8.50, 'Mercado Central').
+stock_supplier(egg, 10, 15000, 40.00, 'AgroGlobal').
+stock_supplier(cinnamon, 50, 50, 0.80, 'Especiarias do Mundo').
+stock_supplier(cinnamon, 20, 200, 2.90, 'Especiarias do Mundo').
+stock_supplier(cinnamon, 10, 1000, 12.00, 'Mercado Central').
+stock_supplier(port_wine, 30, 750, 5.00, 'Caves do Douro').
+stock_supplier(port_wine, 15, 2000, 12.50, 'Caves do Douro').
+stock_supplier(port_wine, 5, 5000, 28.00, 'Mercado Central').
+
+% price: Sums the total price
+price([],0).
+price([(Product, Quantity, Weight, Price, Supplier)|List], TotalPrice):-
+    price(List, TotalPrice1),
+    TotalPrice is Quantity * Price + TotalPrice1.
+
+% total_weight: Sums the total weight
+total_weight([],0).
+total_weight([(Product, Quantity, Weight, Price, Supplier)|List], TotalWeight):-
+    total_weight(List, TotalWeight1),
+    TotalWeight is Quantity * Weight + TotalWeight1.
+
+% valid_plan: Verfies if the purchase plan is valid
+valid_plan(Product, TargetWeight, Plan) :-
+    findall((Product, Quantity, Weight, Price, Supplier), stock_supplier(Product, Quantity, Weight, Price, Supplier), Suppliers),
+    generate_purchases(Suppliers, Plan),
+    total_weight(Plan, TotalWeight),
+    TotalWeight >= TargetWeight.
+
+% generate_purchases: Generates all purchase option plans
+generate_purchases([], []).
+generate_purchases([(Product, QuantityAvailable, Weight, Price, Supplier)|List], [(Product, QuantityToBuy, Weight, Price, Supplier)|PlanList]) :-
+    between(0, QuantityAvailable, QuantityToBuy), 
+    generate_purchases(List, PlanList).
+
+% buy_smart: Main otimization engine
+buy_smart(Product, Weight, BestPlan, BestCost):-
+    findall((Cost, Plan), (valid_plan(Product, Weight, Plan), price(Plan, Cost)), AllPlans),
+    sort(AllPlans, SortedPlans),
+    SortedPlans = [(BestCost, BestPlan)|_].
