@@ -15,7 +15,7 @@ jobs:
 
     - name: Install SWI-Prolog
       run: |
-        sudo apt-add-repository ppa:swi-prolog/stable
+        for i in {1..3}; do sudo apt-add-repository ppa:swi-prolog/stable -y && break || sleep 5; done
         sudo apt-get update
         sudo apt-get install -y swi-prolog
 

@@ -270,12 +270,12 @@ attend_stock_request(Quantity,Ing,[(QuantityIng,Ing)|LWS],LOS):-
     asserta(stock(Ing,0,Unit)),
     attend_pizza_requests(QuantityIng1,IngList,LWS,LOS).
 
-% attend_pizza_requests: 
+% attend_pizza_requests: prepares the required ingredient list by multiplying the recipe amounts by the requested pizza quantity
 attend_pizza_requests(Quantity, PizzaList, LWS, LOS) :-
     convert_list(Quantity, PizzaList, QuantityPizzaList),
     attend_pizza_requests1(QuantityPizzaList, LWS, LOS).
 
-% attend_pizza_requests1:
+% attend_pizza_requests1: recursively processes a list of requested items, checking availability and aggregating the LWS and LOS
 attend_pizza_requests1([(Quantity,Pizza)|PizzaList],LWS,LOS):-
     attend_pizza_requests1(PizzaList,LWS_IngList,LOS_IngList),
     attend_stock_request(Quantity,Pizza,LWS_Ing,LOS_Ing),
@@ -283,7 +283,7 @@ attend_pizza_requests1([(Quantity,Pizza)|PizzaList],LWS,LOS):-
 	append(LOS_Ing,LOS_IngList,LOS).
 attend_pizza_requests1([],[],[]).
 
-% sum_delete:
+% sum_delete: finds all occurrences of a specific ingredient in a list, sums their quantities, and returns a new list without that ingredient
 sum_delete(Ing,[(Quantity1,Ing)|QuantityIngList],FinalQantity,QuantityIngList1):-
     !,
     sum_delete(Ing,QuantityIngList,Quantity2,QuantityIngList1),
@@ -292,14 +292,14 @@ sum_delete(Ing,[(Quantity,Ing1)|QuantityIngList],FinalQantity,[(Quantity,Ing1)|Q
     sum_delete(Ing,QuantityIngList,FinalQantity,QuantityIngList1).
 sum_delete(_,[],0,[]).
 
-% join_equals:
+% join_equals: consolidates a list of items by grouping duplicates and summing their total quantities
 join_equals([(Quantity,Ing)|QuantityIngList],[(FinalQantity,Ing)|QuantityIngList1]):-
     sum_delete(Ing,QuantityIngList,Quantity1,QuantityIngListI),
     join_equals(QuantityIngListI,QuantityIngList1),
     FinalQantity is Quantity + Quantity1.
 join_equals([],[]).
 
-% calculate_price:
+% calculate_price: recursively calculates the total cost of a list of items
 calculate_price([(Quantity, Pizza)|QuantityIngList], TC):-
     pizza(Pizza,IngList,_),
     !,
@@ -313,7 +313,7 @@ calculate_price([(Quantity,Ing)|QuantityIngList], TC):-
     TC is TC1 + (Price * Quantity).
 calculate_price([],0).
 
-% manage_stock:
+% manage_stock: main entry point for processing an order
 manage_stock(Quantity, Pizza, List_Withdraw_Stock, List_Order_Stock, TotalCost):-
     attend_stock_request(Quantity, Pizza, LWS, LOS),
     format(user_error, 'LWS = ~w~n', [LWS]),
