@@ -1,0 +1,145 @@
+\documentclass[12pt,a4paper]{article}
+
+% Basic packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage[english]{babel} 
+\usepackage{svg}
+\usepackage[breaklinks=true]{hyperref}
+
+
+% Page setup
+\geometry{
+    margin=2.5cm
+}
+
+% Document info
+\title{Stock Management and Procurement Plan Implementation, and Study of the State of the Art in the Application of Neural Networks in Restaurant Management}
+\author{Lucas Santos (1241008)}
+\date{\today}
+
+
+
+\begin{document}
+
+\maketitle
+
+\vspace{2cm}
+
+\begin{abstract}
+\noindent This technical report explores the optimization of restaurant management systems through the integration of symbolic Artificial Intelligence and advanced Neural Networks. Initially, a rule-based logic system was developed in SWI-Prolog, featuring an inventory management module and a cost-optimizing procurement engine that utilizes an exhaustive generate-and-test search methodology. To address the limitations of deterministic algorithms in dynamic environments, a State of the Art review was conducted, analyzing seven key academic papers on the application of Neural Networks in the hospitality sector. The review investigates four primary domains: logistics and demand forecasting using Convolutional and Deep Neural Networks; front-of-house automation and service recovery prediction leveraging Natural Language Processing and Support Vector Machines; customer segmentation driven by hybrid clustering and shallow neural models; and sensory evaluation using Enhanced Artificial Neural Networks. The findings demonstrate that while symbolic AI is highly effective for strict operational constraints, neural architectures are essential for predicting complex, non-linear consumer behaviors and market fluctuations. Ultimately, this study concludes that the future of intelligent hospitality operations relies on combining robust algorithmic control with data-driven predictive models.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Artificial Intelligence, SWI-Prolog, Neural Networks, Restaurant Management, Procurement Optimization, State of the Art.
+\end{abstract}
+
+\vfill
+\begin{center}
+    \includegraphics[width=0.25\textwidth]{ISEP-LOGO.jpg}
+\end{center}
+\vspace{0.5cm}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+\section{Introduction}
+
+The restaurant industry is facing critical challenges due to changes in consumer behavior, coupled with the need to maximize operational efficiency, reduce food waste, and optimize supply chains. The surge of Big Data and Artificial Intelligence is fundamentally transforming hospitality management, particularly in stock management and procurement planning, allowing businesses to make data-driven decisions rather than relying on assumptions. In this project, we have developed an intelligent stock management and procurement plan system in SWI-Prolog and, afterwards, explored the State of the Art of how Artificial Intelligence, specifically Neural Networks, is optimizing these logistic operations.
+
+This technical report is organized as follows: firstly, we detail how stock management was implemented in our system; secondly, the development of the procurement plan is explored; thirdly, the State of the Art regarding Neural Networks is presented; and finally, a brief conclusion is provided.
+
+\section{Search Methodologies}
+To conduct the State of the Art review, a comprehensive literature search was performed using prominent academic databases, including Web of Science, Google Scholar, and B-on. The primary search query used to identify relevant scientific literature was "neural networks in restaurant management". The search yielded a selection of 7 key articles, balancing foundational research with recent publications (2021-2025) to ensure a highly relevant and up-to-date analysis.
+
+Specific inclusion criteria were established for the selected academic papers. Primarily, the articles had to focus explicitly on the use of Neural Networks in restaurant management. Furthermore, publication dates were taken into account; while the majority of the selected papers are recent publications (from 2021 onwards), one older article was included as it is considered foundational to this field of study.
+
+\section{Stock Management Implementation}
+The \texttt{manage\_stock} predicate serves as the core of the system, processing the requested pizza type and quantity. These inputs are evaluated by the \texttt{attend\_stock\_request} predicate, which first checks the inventory for pre-made pizzas; if the stock is insufficient, it dynamically deconstructs the pizza into its raw ingredients and recursively verifies their availability. Ultimately, the system outputs a detailed list of required inventory withdrawals, a procurement list for missing items, and the total cost of the order. \cite{GitHub}
+
+\section{Procurement Plan Implementation}
+To optimize supplier selection, the \texttt{buy\_smart} predicate employs an exhaustive generate-and-test approach to determine the most cost-effective procurement combination. It relies on its auxiliary predicate, \texttt{valid\_plan}, to generate and validate all viable supply permutations, allowing for margins that meet or exceed the requested target weight. Once all valid combinations are aggregated into a list, they are sorted by total cost, and the system extracts the first element as the optimal, lowest-cost procurement plan. \cite{GitHub}
+
+While the current generate-and-test approach successfully guarantees the optimal cost, it is computationally intensive and may lack scalability when applied to larger knowledge bases. As a future improvement, the procurement plan will be redesigned to incorporate a more efficient search methodology, such as a heuristic-based A* algorithm, to optimize performance and significantly reduce computational overhead.
+
+\section{State of the Art}
+As restaurant management systems evolve beyond traditional rule-based logic, such as the Prolog implementations detailed in the previous sections, advanced Artificial Intelligence is increasingly taking center stage. The current State of the Art reveals that Neural Networks, across various complex architectures, are no longer merely theoretical concepts but practical tools driving innovation in the hospitality sector. While symbolic AI excels at deterministic operational constraints, neural models are uniquely equipped to handle probabilistic, data-heavy, and non-linear problems. This chapter explores the diverse applications of these advanced models across four critical domains of the restaurant industry: logistics and forecasting, customer service, market segmentation, and the optimization of the consumer dining experience. \cite{Gutarra Eguiluz (2024), Kim (2025), Genie, Huang (2012), Hybrid, Liavynets e Zahorui (2025), Enchanced Artifical Neural Network}
+
+\subsection{Logistics and Forecasting}
+In the realm of logistics and forecasting, artificial intelligence, particularly neural networks, has proven instrumental in mitigating systemic inefficiencies such as food waste and suboptimal supply chain management. Traditional heuristic forecasting approaches often fall short in capturing the complex, non-linear relationships driven by dynamic external factors. To address this, recent studies have proposed the integration of advanced deep learning architectures, such as Convolutional Neural Networks (CNNs) and Deep Neural Networks (DNNs), into restaurant operations. \cite{Gutarra Eguiluz (2024)} 
+
+For instance, Gutarra Eguiluz and Romero Meneses (2024) developed a CNN-based prediction system aimed at optimizing restaurant logistics by identifying dishes from user-uploaded images. Using TensorFlow and Keras libraries, the researchers trained the CNN model on a dataset of 5,000 images of Peruvian meals. Through multiple training experiments, they determined that 20 epochs provided the highest prediction accuracy. The implementation of this computer vision system allowed for more precise inventory management and production planning, ultimately resulting in a 26\% improvement in logistics efficiency and a significant reduction in operational times. \cite{Gutarra Eguiluz (2024)}   
+
+Parallel to visual data processing, environmental factors play a crucial role in predicting restaurant demand. Kim (2025) explored this by developing an AI-based demand prediction model that combined three years of historical sales records with meteorological variables, specifically daily average temperature and precipitation. Utilizing a DNN architecture configured for multi-class classification—comprising two hidden layers with 100 neurons each, the study independently modeled 384 distinct menu items. The system achieved robust predictive performance with a mean Pearson correlation coefficient of 0.7945. By anticipating dynamic changes in item-specific popularity based on weather and calendar events, this deep learning framework allows restaurants to align food production closely with actual demand, thereby minimizing food spoilage and enhancing overall profitability. \cite{Kim (2025)}
+
+\subsection{Customer Service and Communication}
+Moving from background operations like logistics and stock management, the next critical step in restaurant optimization is leveraging AI chatbots to enhance customer service and communication. Historically, front-of-house operations have relied heavily on manual labor to process orders, handle reservations, and answer Frequently Asked Questions (FAQs). However, the integration of Artificial Intelligence allows for the automation of these essential, repetitive tasks. This automation significantly reduces employee workload, enabling staff to focus on delivering high-quality, personalized service to dine-in customers.
+
+A prominent example of this technological shift is the development of intelligent conversational agents, such as the "Genie" chatbot. This system utilizes a robust pipeline combining Natural Language Processing (NLP) and Artificial Neural Networks (ANN) to interact with customers in real-time. To process and understand user input, the architecture implements the Word2Vec model, which translates text into continuous vector representations, effectively capturing the semantic relationships and contextual meaning of customer queries. These vector embeddings are subsequently fed into a Neural Network designed to classify the intent behind the message. Experimental validation of the Genie chatbot demonstrated a high classification accuracy of 88.9\%, proving its computational reliability and practical viability in a commercial hospitality setting.
+
+Furthermore, beyond routine task automation, neural models are being explored to predict and manage service failure recovery. By analyzing historical customer interaction patterns and feedback, these AI systems can proactively identify potential service bottlenecks and suggest real-time mitigation strategies. Ultimately, deploying ANN-driven communication interfaces not only streamlines front-of-house operations but also establishes a more resilient, responsive, and data-driven customer service framework. \cite{Genie}
+
+Moreover, predicting customer expectations during service failures is a critical component of front-of-house communication. Huang (2012) demonstrated that artificial neural networks, specifically Multilayer Perceptrons (MLPs) and Support Vector Machines (SVMs), can effectively predict the specific service recovery methods desired by consumers. By analyzing input variables such as the type of service failure, external consumer characteristics (including gender, age, and dress), and complaint expression metrics like language, tone of voice, and degree of anger, these networks provide real-time guidance to on-site personnel. The study proved that SVMs achieved an impressive 95\% positive predicted value (PPV), while MLPs achieved 87.5\%. This data-driven approach ensures that managers can offer appropriate, highly accurate solutions, thereby significantly reducing the consumer loss rate following a service failure. \cite{Huang (2012)}
+
+\subsection{Strategy and Segmentation}
+In addition to enhancing service quality, Artificial Intelligence has become a cornerstone for strategic planning and customer segmentation within the highly competitive restaurant industry. Traditional segmentation methods, which often rely on basic demographic data, frequently fail to capture the complex, multifaceted purchasing behaviors of modern diners. To overcome this limitation, contemporary research advocates for the use of advanced Machine Learning techniques to dynamically profile consumers. These models allow restaurants to group patrons based on granular behavioral preferences, which fundamentally facilitates the creation of targeted, personalized marketing campaigns.
+
+A highly effective approach in this domain is the implementation of hybrid predictive models that synergize unsupervised learning algorithms with Neural Networks. In this architecture, clustering algorithms, such as K-Means, are initially deployed to process vast datasets of transactional history, encompassing variables like visit frequency, average expenditure, and specific menu preferences. This unsupervised step categorizes the customer base into distinct, homogenous segments. Subsequently, a neural architecture, typically a Multilayer Perceptron (MLP) or a Shallow Neural Network, is trained using these newly defined clusters as input features.
+
+The Neural Network's role is to act as a predictive engine, forecasting future purchasing behaviors and evaluating the probability of success for specific promotional strategies within each segment. By combining the pattern-recognition capabilities of data clustering with the predictive power of Neural Networks, restaurant managers can transition from generic, mass-market advertising to precision marketing. This hybrid, data-driven strategy not only maximizes the Return on Investment (ROI) for marketing expenditures but also fosters long-term customer loyalty by ensuring that diners receive promotions that genuinely align with their dining habits. \cite{Hybrid}
+
+Recent research further highlights the versatility of shallow neural networks in strategic management, particularly during periods of market instability. Liavynets and Zahorui (2025) evaluated the effectiveness of shallow ANNs, typically characterized by one or two hidden layers, and found that Multilayer Perceptron (MLP) models achieved precise customer segmentation, correctly classifying guest loyalty in over 90\% of cases. Beyond segmentation, these models drive dynamic pricing strategies; Radial Basis Function (RBF) networks effectively adjust menu prices and hotel room rates by considering real-time market fluctuations and guest preferences, thereby maximizing revenues. Additionally, customized k-nearest neighbors (kNN) models significantly enhanced strategic risk management by identifying high-risk counterparties with approximately 92\% accuracy, proving that shallow ANNs are invaluable for maintaining operational profitability in volatile economic environments. \cite{Liavynets e Zahorui (2025)}
+
+\subsection{Consumer Experience}
+Furthermore, Neural Networks are also utilized to evaluate how environmental factors, such as background noise, impact the consumer's dining experience. While logistical and strategic applications focus primarily on quantitative business metrics, the application of AI in sensory analysis addresses the qualitative aspects of hospitality. Recent advancements have introduced Enhanced Artificial Neural Networks (EANNs) as robust tools for evaluating the complex, non-linear relationships between a restaurant's acoustic environment and overall customer satisfaction.
+
+Environmental auditory factors, ranging from ambient music and conversational noise to external traffic sounds, significantly influence a customer's gastronomic perception and psychological comfort. By collecting multi-dimensional datasets that combine precise acoustic measurements (such as decibel levels and frequency spectrums) with survey-based sensory evaluations, researchers can train neural models to accurately map these auditory stimuli to dining satisfaction indices.
+
+The deployment of these predictive EANN models allows restaurant managers and acoustic engineers to simulate various environmental scenarios. Consequently, they can implement data-driven architectural or operational adjustments, such as optimizing speaker placement, installing sound-absorbing materials, or dynamically curating background music playlists—to cultivate an optimal acoustic atmosphere that actively protects and enhances the consumer's dining experience. \cite{Enchanced Artifical Neural Network}
+
+
+\section{Conclusions}
+In conclusion, this report demonstrates that the comprehensive optimization of restaurant management requires a multifaceted approach to Artificial Intelligence. The development of the inventory management and procurement system in SWI-Prolog illustrates the undeniable power of symbolic AI. By utilizing exhaustive generate-and-test methodologies, the system successfully handles deterministic operational constraints, ensuring rigorous stock control and guaranteeing mathematically optimal supply plans.
+
+However, as the State of the Art review highlights, the complexities of modern hospitality demand solutions that extend beyond rigid, rule-based algorithms. Neural Networks, encompassing Deep Learning architectures, Natural Language Processing pipelines, and Enhanced Artificial Neural Networks (EANNs), provide the essential adaptability required to solve non-linear, data-intensive challenges. Whether by predicting demand fluctuations through meteorological data, automating customer service via intelligent chatbots, personalizing marketing strategies through hybrid clustering, or evaluating the sensory impact of acoustic environments, these models offer a competitive edge that traditional computing cannot achieve.
+
+Ultimately, the future of intelligent restaurant management lies in the integration of both paradigms. Robust foundational logic, such as the developed Prolog system, is critical for strict operational control and cost minimization. When this foundation is augmented by the predictive and analytical capabilities of neural models, restaurants can transition from reactive operations to dynamic, proactive, and highly personalized intelligent businesses.
+
+\newpage
+\section*{Declaration of Generative Artificial Intelligence Use}
+For the drafting of this document, the generative Artificial Intelligence tool Gemini was utilized for the exclusive purpose of assisting with linguistic revision, structural formatting, and the refinement of technical vocabulary across all sections. The research and comprehension of the academic papers were conducted entirely by the author. The prompts entered involved iterative discussions, translations, and academic phrasing adjustments based on the author's initial drafts and the provided source materials.
+
+\begin{thebibliography}{9}
+\bibitem{GitHub}
+Santos, L. (2026). \textit{8126Lucas/pizza-BOM: A bill of materials (BOM) and stock management and procurement plan system written in SWI-Prolog, featuring docker containerization and complete CI/CD automation}. GitHub. Retrieved November 20, 2026, from \url{https://github.com/8126Lucas/pizza-BOM}
+
+\bibitem{Gutarra Eguiluz (2024)}
+Eguiluz, F. A. G., \& Meneses, J. R. (2024). Application of convolutional neural networks in Logistics Engineering and supply chain management in restaurants. 2024 12th International Conference on Traffic and Logistic Engineering (ICTLE), 258–261. \url{https://doi.org/10.1109/ictle62418.2024.10703962}
+
+\bibitem{Kim (2025)}
+Kim, S. (2025). Development of an AI-based restaurant menu demand prediction model utilizing sales and meteorological data. Food Science and Biotechnology, 34(15), 3597–3606. \url{https://doi.org/10.1007/s10068-025-01956-2}
+
+\bibitem{Genie}
+Gupta, M., Dheekonda, V., \& Masum, M. (2024). Genie: Enhancing information management in the restaurant industry through AI-powered chatbot. International Journal of Information Management Data Insights, 4(2), 100255. \url{https://doi.org/10.1016/j.jjimei.2024.100255}
+
+\bibitem{Huang (2012)}
+Huang, H.-C. (2012). Using artificial neural networks to predict restaurant industry service recovery. \textit{International Journal of Advancements in Computing Technology, 4}(10), 315--321. \url{https://www.researchgate.net/profile/Han-Chen-Huang/publication/289463707_Using_artificial_neural_networks_to_predict_restaurant_industry_service_recovery/links/5695cc6c08ae820ff074e54d/Using-artificial-neural-networks-to-predict-restaurant-industry-service-recovery.pdf}
+
+\bibitem{Hybrid}
+Alghamdi, A. (2022). A hybrid method for customer segmentation in Saudi Arabia restaurants using clustering, neural networks and optimization learning techniques. Arabian Journal for Science and Engineering, 48(2), 2021–2039. \url{https://doi.org/10.1007/s13369-022-07091-y}
+
+\bibitem{Liavynets e Zahorui (2025)}
+Liavynets, H., \& Zahorui, O. (2025). Using shallow neural networks for strategic management in hotel and restaurant industry. In \textit{91st International scientific conference of young scientist and students ``Youth scientific achievements to the 21st century nutrition problem solution'' (Part 3)} (p. 302). National University of Food Technologies.
+
+\bibitem{Enchanced Artifical Neural Network}
+Alamir, M. A. (2021). An enhanced artificial neural network model using the Harris Hawks optimiser for predicting food liking in the presence of background noise. Applied Acoustics, 178, 108022. \url{https://doi.org/10.1016/j.apacoust.2021.108022}
+
+\end{thebibliography}
+
+\end{document}
