@@ -1,7 +1,6 @@
 # === SWI-Prolog ===
 .swipl-history
-briefcase-BOM.pl
-procurement_plan.pl
+aux_scripts/
 
 # === Conteção / Docker ===
 *.log

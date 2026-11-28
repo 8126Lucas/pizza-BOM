@@ -25,13 +25,16 @@ pizza-BOM/
 ├── .gitignore
 ├── Dockerfile
 ├── LICENSE
+├── performance_pizza-BOM.csv
 ├── pizza-BOM.pl
 ├── README.md
+├── stats.pl
 └── tests.pl
 ```
 
 ## 📄 Documentation
 - [Technical Report — Stock Management and Procurement Plan Implementation, and Study of the State of the Art in the Application of Neural Networks in Restaurant Management](docs/IARTI_1241008_LETIIARTI_SprintB.pdf)
+- [pizza-BOM Pizza Scheduling Algorithm Metrics Spreadsheet](https://docs.google.com/spreadsheets/d/1fKlpJcOVXeO456G-ukqku2Mh-FzuWJZ23vmJ-vlXcNI/edit?usp=sharing)
 
 ## 👥 Collaborators
 - [Lucas Santos](https://github.com/8126Lucas)

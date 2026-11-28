@@ -1,7 +1,12 @@
 :- encoding(utf8).
 
-:-dynamic stock/3.
-:-dynamic stock_supplier/5.
+:- dynamic stock/3.
+:- dynamic stock_supplier/5.
+:- dynamic oven_number/1.
+:- dynamic order/4.
+
+:- dynamic last_metric_w/1.
+:- dynamic last_metric_g/1.
 
 % --- Knowledge Base ---
 
@@ -494,3 +499,152 @@ buy_smart(Product, Weight, BestPlan, BestCost):-
     findall((Cost, Plan), (valid_plan(Product, Weight, Plan), price(Plan, Cost)), AllPlans),
     sort(AllPlans, SortedPlans),
     SortedPlans = [(BestCost, BestPlan)|_].
+
+
+% --------------------------------------------
+% Schedule Pizzas
+% --------------------------------------------
+oven_number(3).
+
+% pizza_time(Name,PreparationTime,CookingTime,FinalizationTime).
+pizza_time(margherita,2,3,1).
+pizza_time(romana,3,3,1).
+pizza_time(pepperoni,4,5,1).
+pizza_time(portuguese,5,4,1).
+pizza_time(meat_lovers,4,10,1).
+pizza_time(bbq_chicken,4,11,1).
+pizza_time(marinara,2,3,1).
+pizza_time(capricciosa,2,3,1).
+pizza_time(prosciutto_rucula,2,3,2).
+pizza_time(quattro_formaggi,3,3,1).
+pizza_time(napoli,2,3,2).
+pizza_time(carbonara,3,3,1).
+pizza_time(supreme,4,5,2).
+pizza_time(chicago,5,15,3).
+
+% order(Number,TimeOrder,Table,Pizza).
+order(1234,680,1,margherita).
+order(1235,690,1,bbq_chicken).
+order(1236,722,7,romana).
+order(1237,722,1,napoli).
+order(1238,724,7,margherita).
+order(1239,727,2,meat_lovers).
+order(1240,728,2,chicago).
+order(1241,729,8,napoli).
+order(1242,730,8,marinara).
+order(1243,730,8,capricciosa).
+order(1244,732,3,quattro_formaggi).
+order(1245,736,3,margherita).
+order(1246,736,1,meat_lovers).
+order(1247,737,3,napoli).
+order(1248,737,3,supreme).
+order(1249,739,3,pepperoni).
+
+update_oven_number(NewOvenNumber):-
+    retract(oven_number(_)),
+    asserta(oven_number(NewOvenNumber)).
+
+generate_oven_list(OvenList):-
+    oven_number(OvenNumber),
+    generate_oven_list1(OvenNumber, OvenList).
+
+generate_oven_list1(0, []).
+generate_oven_list1(OvenNumber, [(0,OvenNumber)|OvenList]):-
+    OvenNumber > 0,
+    !,
+    OvenNumber1 is OvenNumber - 1,
+    generate_oven_list1(OvenNumber1, OvenList).
+
+generate_orders(0, _, _, _, []).
+generate_orders(Number, PizzaList, CurrentTime, CurrentID, [NewOrder|GeneratedList]):-
+    Number > 0,
+    !,
+    random_member(Pizza, PizzaList),
+    N1 is Number - 1,
+    NewID is CurrentID + 1,
+    NewOrder = (NewID, CurrentTime, 11, Pizza),
+    assertz(order(NewID, CurrentTime, 11, Pizza)),
+    generate_orders(N1, PizzaList, CurrentTime, NewID, GeneratedList).
+
+safe_max([], Default, Default).
+safe_max(List, _, Max):-
+    max_list(List, Max).
+
+
+generate_test_orders(Number, GeneratedList):-
+    findall(Pizza, pizza_time(Pizza, _, _, _), PizzaList),
+    findall(OrderID, order(OrderID, _, _, _), AllOrderIDs),
+    safe_max(AllOrderIDs, 1000, CurrentID),
+    findall(OrderTime, order(_, OrderTime, _, _), AllOrderTimes),
+    safe_max(AllOrderTimes, 0, CurrentTime),
+    generate_orders(Number, PizzaList, CurrentTime, CurrentID, GeneratedList).
+    
+
+estimate_pizza_delay([(TFree,_)|OvenList], Order, EstimatedDelay):-
+    order(Order, TOrder, Table, Pizza),
+    pizza_time(Pizza, TPrep, TCook, TFinish),
+    TInCook is max(TOrder + TPrep, TFree),
+    EstimatedDelay is (TFinish - TOrder + TInCook + TCook).
+
+calculate_h(_, [], 0).
+calculate_h(OvenList, [Order|RemainingOrders], TotalH):-
+    estimate_pizza_delay(OvenList, Order, TotalH1),
+    calculate_h(OvenList, RemainingOrders, RestH),
+    TotalH is TotalH1 + RestH.
+
+simulate_next_pizza(A_Star_Weight, CurrentG, CurrentSequence, [(TFree,OvenID)|Ovens], Pending, NewF, NewG, NewSequence, NewOvens, NewPending):-
+    select(Order, Pending, NewPending),
+    order(Order, TOrder, _, Pizza),
+    pizza_time(Pizza, TPrep, TCook, TFinish),
+    TInCook is max(TOrder + TPrep, TFree),
+    TEndCook is TInCook + TCook,
+    NewSequence = [(Order, OvenID, TInCook, TEndCook) | CurrentSequence],
+    UnsortedNewOvens = [(TEndCook, OvenID)|Ovens],
+    sort(UnsortedNewOvens, NewOvens),
+    NewG is (CurrentG + TFinish - TOrder + TEndCook),
+    calculate_h(NewOvens, NewPending, NewH),
+    % First Try (A*)
+    %NewF is NewG + NewH.
+    % Second Try (Weighted A*)
+    NewF is NewG + (A_Star_Weight * NewH).
+
+expand_state(A_Star_Weight, (_, CurrentG, CurrentSequence, Ovens, Pending), NewStates):-
+    findall(
+        (NewF, NewG, NewSequence, NewOvens, NewPending),
+        simulate_next_pizza(A_Star_Weight, CurrentG, CurrentSequence, Ovens, Pending, NewF, NewG, NewSequence, NewOvens, NewPending),
+        NewStates
+    ).
+
+take(0, _, []):-!.
+take(_, [], []):-!.
+take(N, [First|Original], [First|Beamed]):-
+    N > 0,
+    N1 is N - 1,
+    take(N1, Original, Beamed).
+
+a_star_search([(_, G, Sequence, _, [])|_], A_Star_Weight, Sequence):-
+    format(user_error, 'Total Delay (G) = ~w~n', [G]),
+    asserta(last_metric_g(G)),
+    format(user_error, 'Weight (Weighted A*) = ~w~n', [A_Star_Weight]),
+    asserta(last_metric_w(A_Star_Weight)),
+    !.
+a_star_search([CurrentState|Frontier], A_Star_Weight, BestSequence):-
+    expand_state(A_Star_Weight, CurrentState, NewStates),
+    append(NewStates, Frontier, NewFrontier),
+    sort(NewFrontier, SortedFrontier),
+    take(100, SortedFrontier, BeamedFrontier),
+    a_star_search(BeamedFrontier, A_Star_Weight, BestSequence).
+
+schedule_pizzas(BestSequenceInOrder):-
+    findall(OrderID, order(OrderID,_,_,_), AllOrders),
+    length(AllOrders, NumberOfOrders),
+    A_Star_Weight is max(NumberOfOrders / 11.4285714286, 1),
+    generate_oven_list(OvenList),
+    calculate_h(OvenList, AllOrders, TotalH),
+    get_time(StartTime),
+    a_star_search([(TotalH, 0, [], OvenList, AllOrders)], A_Star_Weight, BestSequence),
+    get_time(EndTime),
+    reverse(BestSequence, BestSequenceInOrder),
+    ExecutionTime is EndTime - StartTime,
+    format(user_error, 'Execution Time (seconds) = ~w~n', [ExecutionTime]).
+
