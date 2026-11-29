@@ -5,11 +5,13 @@
 
 export_stats(MaxNumberOfOrders):-
     findall(
-        row(I, ExecutionTime, G, A_Star_Weight),
+        row(I, J, ExecutionTime, G, A_Star_Weight),
         (
             between(0,MaxNumberOfOrders,I),
             retractall(order(_, _, _, _)),
             generate_test_orders(I, _),
+            between(1,10,J),
+            update_oven_number(J),
             get_time(StartTime),
             schedule_pizzas(_),
             get_time(EndTime),
@@ -22,4 +24,3 @@ export_stats(MaxNumberOfOrders):-
         Data
     ),
     csv_write_file('performance_pizza-BOM.csv', Data).
-    

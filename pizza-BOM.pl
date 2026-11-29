@@ -544,16 +544,16 @@ update_oven_number(NewOvenNumber):-
     retract(oven_number(_)),
     asserta(oven_number(NewOvenNumber)).
 
-generate_oven_list(OvenList):-
+generate_oven_list(OvenList, OvenListWithoutID):-
     oven_number(OvenNumber),
-    generate_oven_list1(OvenNumber, OvenList).
+    generate_oven_list1(OvenNumber, OvenList, OvenListWithoutID).
 
-generate_oven_list1(0, []).
-generate_oven_list1(OvenNumber, [(0,OvenNumber)|OvenList]):-
+generate_oven_list1(0, [], []).
+generate_oven_list1(OvenNumber, [(0,OvenNumber)|OvenList], [0|OvenListWithoutID]):-
     OvenNumber > 0,
     !,
     OvenNumber1 is OvenNumber - 1,
-    generate_oven_list1(OvenNumber1, OvenList).
+    generate_oven_list1(OvenNumber1, OvenList, OvenListWithoutID).
 
 generate_orders(0, _, _, _, []).
 generate_orders(Number, PizzaList, CurrentTime, CurrentID, [NewOrder|GeneratedList]):-
@@ -579,8 +579,7 @@ generate_test_orders(Number, GeneratedList):-
     safe_max(AllOrderTimes, 0, CurrentTime),
     generate_orders(Number, PizzaList, CurrentTime, CurrentID, GeneratedList).
     
-
-estimate_pizza_delay([(TFree,_)|OvenList], Order, EstimatedDelay):-
+estimate_pizza_delay([TFree|OvenList], Order, EstimatedDelay):-
     order(Order, TOrder, Table, Pizza),
     pizza_time(Pizza, TPrep, TCook, TFinish),
     TInCook is max(TOrder + TPrep, TFree),
@@ -592,15 +591,20 @@ calculate_h(OvenList, [Order|RemainingOrders], TotalH):-
     calculate_h(OvenList, RemainingOrders, RestH),
     TotalH is TotalH1 + RestH.
 
-simulate_next_pizza(A_Star_Weight, CurrentG, CurrentSequence, [(TFree,OvenID)|Ovens], Pending, NewF, NewG, NewSequence, NewOvens, NewPending):-
+simulate_next_pizza(A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens], Pending, NewF, NewG, NewSequence, NewOvens, NewPending):-
     select(Order, Pending, NewPending),
     order(Order, TOrder, _, Pizza),
+    \+ (
+        member(CloneID, NewPending),
+        order(CloneID, TOrder, _, _),
+        CloneID < Order
+    ),
     pizza_time(Pizza, TPrep, TCook, TFinish),
     TInCook is max(TOrder + TPrep, TFree),
     TEndCook is TInCook + TCook,
-    NewSequence = [(Order, OvenID, TInCook, TEndCook) | CurrentSequence],
-    UnsortedNewOvens = [(TEndCook, OvenID)|Ovens],
-    sort(UnsortedNewOvens, NewOvens),
+    NewSequence = [(Order, TInCook, TEndCook) | CurrentSequence],
+    UnsortedNewOvens = [TEndCook|Ovens],
+    msort(UnsortedNewOvens, NewOvens),
     NewG is (CurrentG + TFinish - TOrder + TEndCook),
     calculate_h(NewOvens, NewPending, NewH),
     % First Try (A*)
@@ -635,16 +639,21 @@ a_star_search([CurrentState|Frontier], A_Star_Weight, BestSequence):-
     take(100, SortedFrontier, BeamedFrontier),
     a_star_search(BeamedFrontier, A_Star_Weight, BestSequence).
 
-schedule_pizzas(BestSequenceInOrder):-
+dispatch_ovens([], _, []).
+dispatch_ovens([(Order, TInCook, TEndCook)|AgnosticSequence], Ovens, [(Order, OvenID, TInCook, TEndCook)|FinalSequence]):-
+    sort(Ovens, [(_, OvenID)|SortedOvens]),
+    dispatch_ovens(AgnosticSequence, [(TEndCook, OvenID)|SortedOvens], FinalSequence).
+
+schedule_pizzas(BestSequence):-
     findall(OrderID, order(OrderID,_,_,_), AllOrders),
     length(AllOrders, NumberOfOrders),
     A_Star_Weight is max(NumberOfOrders / 11.4285714286, 1),
-    generate_oven_list(OvenList),
-    calculate_h(OvenList, AllOrders, TotalH),
+    generate_oven_list(OvenList, OvenListWithoutID),
+    calculate_h(OvenListWithoutID, AllOrders, TotalH),
     get_time(StartTime),
-    a_star_search([(TotalH, 0, [], OvenList, AllOrders)], A_Star_Weight, BestSequence),
+    a_star_search([(TotalH, 0, [], OvenListWithoutID, AllOrders)], A_Star_Weight, AgnosticSequence),
     get_time(EndTime),
-    reverse(BestSequence, BestSequenceInOrder),
+    reverse(AgnosticSequence, AgnosticSequenceInOrder),
+    dispatch_ovens(AgnosticSequenceInOrder, OvenList, BestSequence),
     ExecutionTime is EndTime - StartTime,
     format(user_error, 'Execution Time (seconds) = ~w~n', [ExecutionTime]).
-
