@@ -5,7 +5,7 @@
 
 export_stats(MaxNumberOfOrders):-
     findall(
-        row(I, J, ExecutionTime, G, A_Star_Weight),
+        row(I, J, ExecutionTime, G, Max_A_Star_Weight),
         (
             between(0,MaxNumberOfOrders,I),
             retractall(order(_, _, _, _)),
@@ -17,7 +17,7 @@ export_stats(MaxNumberOfOrders):-
             get_time(EndTime),
             ExecutionTime is EndTime - StartTime,
             last_metric_g(G),
-            last_metric_w(A_Star_Weight),
+            last_metric_w(Max_A_Star_Weight),
             retractall(last_metric_g(_)),
             retractall(last_metric_w(_))
         ),

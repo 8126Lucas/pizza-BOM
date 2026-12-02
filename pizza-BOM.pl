@@ -579,19 +579,21 @@ generate_test_orders(Number, GeneratedList):-
     safe_max(AllOrderTimes, 0, CurrentTime),
     generate_orders(Number, PizzaList, CurrentTime, CurrentID, GeneratedList).
     
-estimate_pizza_delay([TFree|OvenList], Order, EstimatedDelay):-
+estimate_pizza_delay([TFree|RestOfOvenList], Order, EstimatedDelay, [NewTFree|RestOfOvenList]):-
     order(Order, TOrder, Table, Pizza),
     pizza_time(Pizza, TPrep, TCook, TFinish),
     TInCook is max(TOrder + TPrep, TFree),
-    EstimatedDelay is (TFinish - TOrder + TInCook + TCook).
+    EstimatedDelay is (TFinish - TOrder + TInCook + TCook),
+    NewTFree is TInCook + TCook.
 
 calculate_h(_, [], 0).
 calculate_h(OvenList, [Order|RemainingOrders], TotalH):-
-    estimate_pizza_delay(OvenList, Order, TotalH1),
-    calculate_h(OvenList, RemainingOrders, RestH),
+    estimate_pizza_delay(OvenList, Order, TotalH1, NewOvenList),
+    msort(NewOvenList, SortedOvenList),
+    calculate_h(SortedOvenList, RemainingOrders, RestH),
     TotalH is TotalH1 + RestH.
 
-simulate_next_pizza(A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens], Pending, NewF, NewG, NewSequence, NewOvens, NewPending):-
+simulate_next_pizza(Max_A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens], Pending, NewF, NewG, NewSequence, NewOvens, NewPending, NumberOfOrders):-
     select(Order, Pending, NewPending),
     order(Order, TOrder, _, Pizza),
     \+ (
@@ -610,12 +612,16 @@ simulate_next_pizza(A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens], Pen
     % First Try (A*)
     %NewF is NewG + NewH.
     % Second Try (Weighted A*)
+    %NewF is NewG + (A_Star_Weight * NewH).
+    % Third Try (Dynamic Wheighting A*)
+    length(NewSequence, Depth),
+    A_Star_Weight is Max_A_Star_Weight - (Max_A_Star_Weight - 1) * (Depth/NumberOfOrders),
     NewF is NewG + (A_Star_Weight * NewH).
 
-expand_state(A_Star_Weight, (_, CurrentG, CurrentSequence, Ovens, Pending), NewStates):-
+expand_state(Max_A_Star_Weight, (_, CurrentG, CurrentSequence, Ovens, Pending), NewStates, NumberOfOrders):-
     findall(
         (NewF, NewG, NewSequence, NewOvens, NewPending),
-        simulate_next_pizza(A_Star_Weight, CurrentG, CurrentSequence, Ovens, Pending, NewF, NewG, NewSequence, NewOvens, NewPending),
+        simulate_next_pizza(Max_A_Star_Weight, CurrentG, CurrentSequence, Ovens, Pending, NewF, NewG, NewSequence, NewOvens, NewPending, NumberOfOrders),
         NewStates
     ).
 
@@ -626,18 +632,21 @@ take(N, [First|Original], [First|Beamed]):-
     N1 is N - 1,
     take(N1, Original, Beamed).
 
-a_star_search([(_, G, Sequence, _, [])|_], A_Star_Weight, Sequence):-
+a_star_search([(_, G, Sequence, _, [])|_], Max_A_Star_Weight, Sequence, _):-
     format(user_error, 'Total Delay (G) = ~w~n', [G]),
     asserta(last_metric_g(G)),
-    format(user_error, 'Weight (Weighted A*) = ~w~n', [A_Star_Weight]),
-    asserta(last_metric_w(A_Star_Weight)),
+    format(user_error, 'Max Weight (Dynamic Weighting A*) = ~w~n', [Max_A_Star_Weight]),
+    asserta(last_metric_w(Max_A_Star_Weight)),
     !.
-a_star_search([CurrentState|Frontier], A_Star_Weight, BestSequence):-
-    expand_state(A_Star_Weight, CurrentState, NewStates),
+a_star_search([CurrentState|Frontier], Max_A_Star_Weight, BestSequence, NumberOfOrders):-
+    %CurrentState = (_, _, Sequence, _, _),
+    %length(Sequence, CurrentDepth),
+    %format(user_error, 'Depth = ~w~n', [CurrentDepth]),
+    expand_state(Max_A_Star_Weight, CurrentState, NewStates, NumberOfOrders),
     append(NewStates, Frontier, NewFrontier),
     sort(NewFrontier, SortedFrontier),
     take(100, SortedFrontier, BeamedFrontier),
-    a_star_search(BeamedFrontier, A_Star_Weight, BestSequence).
+    a_star_search(BeamedFrontier, Max_A_Star_Weight, BestSequence, NumberOfOrders).
 
 dispatch_ovens([], _, []).
 dispatch_ovens([(Order, TInCook, TEndCook)|AgnosticSequence], Ovens, [(Order, OvenID, TInCook, TEndCook)|FinalSequence]):-
@@ -647,11 +656,11 @@ dispatch_ovens([(Order, TInCook, TEndCook)|AgnosticSequence], Ovens, [(Order, Ov
 schedule_pizzas(BestSequence):-
     findall(OrderID, order(OrderID,_,_,_), AllOrders),
     length(AllOrders, NumberOfOrders),
-    A_Star_Weight is max(NumberOfOrders / 11.4285714286, 1),
+    Max_A_Star_Weight is 1, %max(NumberOfOrders / 11.4285714286, 1),
     generate_oven_list(OvenList, OvenListWithoutID),
     calculate_h(OvenListWithoutID, AllOrders, TotalH),
     get_time(StartTime),
-    a_star_search([(TotalH, 0, [], OvenListWithoutID, AllOrders)], A_Star_Weight, AgnosticSequence),
+    a_star_search([(TotalH, 0, [], OvenListWithoutID, AllOrders)], Max_A_Star_Weight, AgnosticSequence, NumberOfOrders),
     get_time(EndTime),
     reverse(AgnosticSequence, AgnosticSequenceInOrder),
     dispatch_ovens(AgnosticSequenceInOrder, OvenList, BestSequence),

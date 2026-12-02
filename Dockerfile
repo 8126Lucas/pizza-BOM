@@ -1,4 +1,4 @@
-FROM swipl:9.2.2
+FROM swipl:latest
 WORKDIR /IARTI-8126Lucas
 COPY . .
 
