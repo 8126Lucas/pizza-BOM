@@ -8,7 +8,7 @@
 [![GitHub contributors](https://img.shields.io/github/contributors/8126Lucas/pizza-BOM?style=flat)]()
 [![GHCR](https://img.shields.io/badge/ghcr.io-pizza--app--iarti-blue?logo=docker)](https://github.com/8126Lucas/pizza-BOM/pkgs/container/pizza-app-iarti)
 
-Rule-based stock management and procurement planning system developed in SWI-Prolog for the IARTI course (LETI, ISEP), including automated tests, Docker containerization, and CI/CD workflows.
+Rule-based stock management, procurement planning and pizza scheduling system developed in SWI-Prolog for the IARTI course (LETI, ISEP), including automated tests, Docker containerization, and CI/CD workflows.
 
 > For anyone that's asking themselves why calzone is in the knowledge base of pizzas.
 > Calzone was invented in 18th century Naples as a "_pizza ripiegata_". That's Italian for "folded pizza". End of discussion.
