@@ -593,6 +593,13 @@ calculate_h(OvenList, [Order|RemainingOrders], TotalH):-
     calculate_h(SortedOvenList, RemainingOrders, RestH),
     TotalH is TotalH1 + RestH.
 
+optimal_time([], _, 0).
+optimal_time(PendingOrders, NumberOfOvens, OptimalTime):-
+    max_list(PendingOrders, Max),
+    sum_list(PendingOrders, Sum),
+    Mean is Sum / NumberOfOvens,
+    OptimalTime is max(Max, Mean).
+
 order_duration(Order, TCook):-
     order(Order, _, _, Pizza),
     pizza_time(Pizza, _, TCook, _).
@@ -603,9 +610,16 @@ build_duration_pairs([Order|RemainingOrders], [Duration-Order|Pairs]):-
     order_duration(Order, Duration),
     build_duration_pairs(RemainingOrders, Pairs).
 
-extract_orders([],[]).
-extract_orders([_-Order|PairList], [Order|OrderList]):-
-    extract_orders(PairList, OrderList).
+extract_orders_and_durations([],[],[]).
+extract_orders_and_durations([Duration-Order|PairList], [Order|OrderList], [Duration|DurationList]):-
+    extract_orders_and_durations(PairList, OrderList, DurationList).
+
+sum_optimistic_delays(_, [], 0).
+sum_optimistic_delays(TFinal, [OrderID|PendingOrders], SumOptimisticDelays):-
+    sum_optimistic_delays(TFinal, PendingOrders, Sum),
+    order(OrderID, TOrder, _, _),
+    SumOptimisticDelays is Sum + (TFinal - TOrder).
+
 
 simulate_next_pizza(Max_A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens], Pending, NewF, NewG, NewSequence, NewOvens, NewPending, NumberOfOrders):-
     select(Order, Pending, NewPending),
@@ -624,8 +638,12 @@ simulate_next_pizza(Max_A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens],
     NewG is (CurrentG + TFinish - TOrder + TEndCook),
     build_duration_pairs(NewPending, Pairs),
     keysort(Pairs, SortedPairs),
-    extract_orders(SortedPairs, SortedNewPending),
-    calculate_h(NewOvens, SortedNewPending, NewH),
+    extract_orders_and_durations(SortedPairs, SortedNewPending, SortedDurations),
+    length(NewOvens, NumberOfOvens),
+    optimal_time(SortedDurations, NumberOfOvens, OptimalTime),
+    TFinal is TInCook + OptimalTime,
+    sum_optimistic_delays(TFinal, SortedNewPending, NewH),
+    %calculate_h(NewOvens, SortedNewPending, NewH),
     % First Try (A*)
     %NewF is NewG + NewH.
     % Second Try (Weighted A*)
