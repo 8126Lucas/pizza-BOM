@@ -570,7 +570,6 @@ safe_max([], Default, Default).
 safe_max(List, _, Max):-
     max_list(List, Max).
 
-
 generate_test_orders(Number, GeneratedList):-
     findall(Pizza, pizza_time(Pizza, _, _, _), PizzaList),
     findall(OrderID, order(OrderID, _, _, _), AllOrderIDs),
@@ -586,12 +585,12 @@ estimate_pizza_delay([TFree|RestOfOvenList], Order, EstimatedDelay, [NewTFree|Re
     EstimatedDelay is (TFinish - TOrder + TInCook + TCook),
     NewTFree is TInCook + TCook.
 
-calculate_h(_, [], 0).
-calculate_h(OvenList, [Order|RemainingOrders], TotalH):-
-    estimate_pizza_delay(OvenList, Order, TotalH1, NewOvenList),
-    msort(NewOvenList, SortedOvenList),
-    calculate_h(SortedOvenList, RemainingOrders, RestH),
-    TotalH is TotalH1 + RestH.
+%calculate_h(_, [], 0).
+%calculate_h(OvenList, [Order|RemainingOrders], TotalH):-
+%    estimate_pizza_delay(OvenList, Order, TotalH1, NewOvenList),
+%    msort(NewOvenList, SortedOvenList),
+%    calculate_h(SortedOvenList, RemainingOrders, RestH),
+%    TotalH is TotalH1 + RestH.
 
 optimal_time([], _, 0).
 optimal_time(PendingOrders, NumberOfOvens, OptimalTime):-
@@ -620,6 +619,14 @@ sum_optimistic_delays(TFinal, [OrderID|PendingOrders], SumOptimisticDelays):-
     order(OrderID, TOrder, _, _),
     SumOptimisticDelays is Sum + (TFinal - TOrder).
 
+calculate_h(Orders, Ovens, TInCook, H):-
+    build_duration_pairs(Orders, Pairs),
+    keysort(Pairs, SortedPairs),
+    extract_orders_and_durations(SortedPairs, SortedOrders, SortedDurations),
+    length(Ovens, NumberOfOvens),
+    optimal_time(SortedDurations, NumberOfOvens, OptimalTime),
+    TFinal is TInCook + OptimalTime,
+    sum_optimistic_delays(TFinal, SortedOrders, H).
 
 simulate_next_pizza(Max_A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens], Pending, NewF, NewG, NewSequence, NewOvens, NewPending, NumberOfOrders):-
     select(Order, Pending, NewPending),
@@ -636,14 +643,7 @@ simulate_next_pizza(Max_A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens],
     UnsortedNewOvens = [TEndCook|Ovens],
     msort(UnsortedNewOvens, NewOvens),
     NewG is (CurrentG + TFinish - TOrder + TEndCook),
-    build_duration_pairs(NewPending, Pairs),
-    keysort(Pairs, SortedPairs),
-    extract_orders_and_durations(SortedPairs, SortedNewPending, SortedDurations),
-    length(NewOvens, NumberOfOvens),
-    optimal_time(SortedDurations, NumberOfOvens, OptimalTime),
-    TFinal is TInCook + OptimalTime,
-    sum_optimistic_delays(TFinal, SortedNewPending, NewH),
-    %calculate_h(NewOvens, SortedNewPending, NewH),
+    calculate_h(NewPending, NewOvens, TInCook, NewH),
     % First Try (A*)
     %NewF is NewG + NewH.
     % Second Try (Weighted A*)
@@ -693,7 +693,7 @@ schedule_pizzas(BestSequence):-
     length(AllOrders, NumberOfOrders),
     Max_A_Star_Weight is 1, %max(NumberOfOrders / 11.4285714286, 1),
     generate_oven_list(OvenList, OvenListWithoutID),
-    calculate_h(OvenListWithoutID, AllOrders, TotalH),
+    calculate_h(AllOrders, OvenListWithoutID, 0, TotalH),
     get_time(StartTime),
     a_star_search([(TotalH, 0, [], OvenListWithoutID, AllOrders)], Max_A_Star_Weight, AgnosticSequence, NumberOfOrders),
     get_time(EndTime),
@@ -710,7 +710,7 @@ schedule_pending_pizzas(BestSequence, UpdatedOvenList, PendingOrders):-
     length(PendingOrders, NumberOfOrders),
     Max_A_Star_Weight is 1, %max(NumberOfOrders / 11.4285714286, 1),
     extract_oven_times(UpdatedOvenList, UpdatedOvenListWithoutID),
-    calculate_h(UpdatedOvenListWithoutID, PendingOrders, TotalH),
+    calculate_h(PendingOrders, UpdatedOvenListWithoutID, 0, TotalH),
     get_time(StartTime),
     a_star_search([(TotalH, 0, [], UpdatedOvenListWithoutID, PendingOrders)], Max_A_Star_Weight, AgnosticSequence, NumberOfOrders),
     get_time(EndTime),

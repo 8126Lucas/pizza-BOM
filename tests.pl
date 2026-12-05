@@ -19,5 +19,8 @@ test(calculate_price_mixed):-
     calculate_price([(100, flour), (200, water)], Cost),
     Cost == 0.22.
 
+test(schedule_pizzas_not_false):-
+    schedule_pizzas(BestSequence).
+
 :- end_tests(pizza_BOM_test_suite).
 
