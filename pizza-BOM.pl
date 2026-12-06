@@ -7,6 +7,7 @@
 
 :- dynamic last_metric_w/1.
 :- dynamic last_metric_g/1.
+:- dynamic last_metric_h/1.
 
 % --- Knowledge Base ---
 
@@ -614,19 +615,19 @@ extract_orders_and_durations([Duration-Order|PairList], [Order|OrderList], [Dura
     extract_orders_and_durations(PairList, OrderList, DurationList).
 
 sum_optimistic_delays(_, [], 0).
-sum_optimistic_delays(TFinal, [OrderID|PendingOrders], SumOptimisticDelays):-
-    sum_optimistic_delays(TFinal, PendingOrders, Sum),
+sum_optimistic_delays(TInCook, [OrderID|PendingOrders], SumOptimisticDelays):-
+    sum_optimistic_delays(TInCook, PendingOrders, Sum),
     order(OrderID, TOrder, _, _),
-    SumOptimisticDelays is Sum + (TFinal - TOrder).
+    order_duration(OrderID, Duration),
+    TFinal is TInCook + Duration,
+    OptimisticDelay is max(0, TFinal - TOrder),
+    SumOptimisticDelays is Sum + OptimisticDelay.
 
 calculate_h(Orders, Ovens, TInCook, H):-
     build_duration_pairs(Orders, Pairs),
     keysort(Pairs, SortedPairs),
     extract_orders_and_durations(SortedPairs, SortedOrders, SortedDurations),
-    length(Ovens, NumberOfOvens),
-    optimal_time(SortedDurations, NumberOfOvens, OptimalTime),
-    TFinal is TInCook + OptimalTime,
-    sum_optimistic_delays(TFinal, SortedOrders, H).
+    sum_optimistic_delays(TInCook, SortedOrders, H).
 
 simulate_next_pizza(Max_A_Star_Weight, CurrentG, CurrentSequence, [TFree|Ovens], Pending, NewF, NewG, NewSequence, NewOvens, NewPending, NumberOfOrders):-
     select(Order, Pending, NewPending),
@@ -690,10 +691,14 @@ dispatch_ovens([(Order, TInCook, TEndCook)|AgnosticSequence], Ovens, [(Order, Ov
 
 schedule_pizzas(BestSequence):-
     findall(OrderID, order(OrderID,_,_,_), AllOrders),
+    findall(TOrder, order(_, TOrder, _, _), OrderTimes),
+    min_list(OrderTimes, FirstOrderTime),
     length(AllOrders, NumberOfOrders),
     Max_A_Star_Weight is 1, %max(NumberOfOrders / 11.4285714286, 1),
     generate_oven_list(OvenList, OvenListWithoutID),
-    calculate_h(AllOrders, OvenListWithoutID, 0, TotalH),
+    calculate_h(AllOrders, OvenListWithoutID, FirstOrderTime, TotalH),
+    asserta(last_metric_h(TotalH)),
+    format(user_error, 'Best Delay (H) = ~w~n', [TotalH]),
     get_time(StartTime),
     a_star_search([(TotalH, 0, [], OvenListWithoutID, AllOrders)], Max_A_Star_Weight, AgnosticSequence, NumberOfOrders),
     get_time(EndTime),
