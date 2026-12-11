@@ -10,6 +10,9 @@
 :- http_handler('/api/simple_pizzas', handle_simple_pizzas, []).
 :- http_handler('/api/dietary_restriction', handle_dietary_restriction, []).
 :- http_handler('/api/manage_stock', handle_manage_stock, []).
+:- http_handler('/api/update_oven_number', handle_oven_number, []).
+:- http_handler('/api/schedule_pizzas', handle_schedule_pizzas, []).
+:- http_handler('/api/schedule_pending_pizzas', handle_schedule_pending_pizzas, []).
 
 server(Port):-
     http_server(http_dispatch, [port(Port)]).
@@ -37,3 +40,20 @@ handle_manage_stock(Request):-
     convert_to_json(List_Withdraw_Stock, LWS_JSON),
     convert_to_json(List_Order_Stock, LOS_JSON),
     reply_json(json{list_withdraw_stock: LWS_JSON, list_order_stock: LOS_JSON, total_cost: TotalCost}). 
+
+handle_oven_number(Request):-
+    http_parameters(Request, oven_number(NewOvenNumber, integer)),
+    update_oven_number(NewOvenNumber),
+    convert_to_json(NewOvenNumber, NewOvenNumber_JSON),
+    reply_json(NewOvenNumber_JSON).
+
+handle_schedule_pizzas(_):-
+    schedule_pizzas(BestSequence),
+    convert_to_json(BestSequence, BestSequence_JSON),
+    reply_json(BestSequence_JSON).
+
+handle_schedule_pending_pizzas(Request):-
+    http_parameters(Request, [oven_list(UpdatedOvenList, [integer, integer]), pending_orders(PendingOrders, [integer])]),
+    schedule_pending_pizzas(BestSequence, UpdatedOvenList, PendingOrders),
+    convert_to_json(BestSequence, BestSequence_JSON),
+    reply_json(BestSequence_JSON).
