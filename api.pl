@@ -31,6 +31,8 @@ handle_dietary_restriction(Request):-
     reply_json(SafePizzaList).
 
 convert_to_json([], []).
+convert_to_json([(Order, OvenID, TInCook, TEndCook)|Rest], [json{order: Order, oven_id: OvenID, time_in_cook: TInCook, time_end_cook: TEndCook}|ConvertedRest]):-
+    convert_to_json(Rest, ConvertedRest).
 convert_to_json([(Quantity, Name)|Rest], [json{quantity: Quantity, ingredient: Name}|ConvertedRest]) :-
     convert_to_json(Rest, ConvertedRest).
 
@@ -42,18 +44,23 @@ handle_manage_stock(Request):-
     reply_json(json{list_withdraw_stock: LWS_JSON, list_order_stock: LOS_JSON, total_cost: TotalCost}). 
 
 handle_oven_number(Request):-
-    http_parameters(Request, oven_number(NewOvenNumber, integer)),
+    http_parameters(Request, [oven_number(NewOvenNumber,[integer])]),
     update_oven_number(NewOvenNumber),
-    convert_to_json(NewOvenNumber, NewOvenNumber_JSON),
-    reply_json(NewOvenNumber_JSON).
+    reply_json(json{new_oven_number: NewOvenNumber}).
 
 handle_schedule_pizzas(_):-
     schedule_pizzas(BestSequence),
     convert_to_json(BestSequence, BestSequence_JSON),
     reply_json(BestSequence_JSON).
 
+convert_to_json_ovens([], []).
+convert_to_json_ovens([_{time_free: TFree, oven_id: OvenID}|Rest], [(TFree, OvenID)|ConvertedRest]) :-
+    convert_to_json_ovens(Rest, ConvertedRest).
+
 handle_schedule_pending_pizzas(Request):-
-    http_parameters(Request, [oven_list(UpdatedOvenList, [integer, integer]), pending_orders(PendingOrders, [integer])]),
+    http_read_json_dict(Request, Dict),
+    convert_to_json_ovens(Dict.oven_list, UpdatedOvenList),
+    PendingOrders = Dict.pending_orders,
     schedule_pending_pizzas(BestSequence, UpdatedOvenList, PendingOrders),
     convert_to_json(BestSequence, BestSequence_JSON),
     reply_json(BestSequence_JSON).
